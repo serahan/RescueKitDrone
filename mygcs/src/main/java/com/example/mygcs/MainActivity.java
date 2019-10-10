@@ -82,6 +82,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1000;
     private FusedLocationSource mLocationSource;
 
+    // 새로운 repository 시작
+
     MapFragment mNaverMapFragment = null;
 
     private Drone mDrone;
