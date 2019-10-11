@@ -1,4 +1,4 @@
-package com.example.mygcs;
+package com.example.RescueKit;
 
 import android.content.Context;
 import android.content.DialogInterface;
@@ -26,12 +26,11 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import com.example.mygcs.Drone.Connect.ApManager;
-import com.example.mygcs.Drone.DroneMission.DroneMission;
-import com.example.mygcs.Log.LogTags;
-import com.example.mygcs.Math.MyUtil;
-import com.example.mygcs.RecyclerView.SimpleTextAdapter;
-import com.example.mygcs.Drone.TakeOffAltitude.TakeOffAltitude;
+import com.example.RescueKit.Drone.Connect.ApManager;
+import com.example.RescueKit.Log.LogTags;
+import com.example.RescueKit.Math.MyUtil;
+import com.example.RescueKit.RecyclerView.SimpleTextAdapter;
+import com.example.RescueKit.Drone.TakeOffAltitude.TakeOffAltitude;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.CameraUpdate;
 import com.naver.maps.map.LocationTrackingMode;
@@ -850,6 +849,12 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         mAutoMarkers.get(mAutoMarkers.size() - 1).setIcon(OverlayImage.fromResource(R.drawable.area_marker));
 
         mAutoMarkers.get(mAutoMarkers.size() - 1).setMap(mNaverMap);
+    }
+
+    // ###################################### Motor 제어 ##########################################
+
+    private void onUpDownButtonTap(View view) {
+
     }
 
     // ################################# 간격 감시 ################################################
