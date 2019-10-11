@@ -213,33 +213,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         // 내 위치
         naverMap.setLocationSource(mLocationSource);
         naverMap.setLocationTrackingMode(LocationTrackingMode.NoFollow);
-
-        // 롱 클릭 시 경고창
-        naverMap.setOnMapLongClickListener(new NaverMap.OnMapLongClickListener() {
-            @Override
-            public void onMapLongClick(@NonNull PointF pointF, @NonNull LatLng coord) {
-                onMapLongClicked(pointF, coord);
-            }
-        });
-
-        //새로운 branch에서 작업을 시작하였습니다.
-
-        // 클릭 시
-        naverMap.setOnMapClickListener(new NaverMap.OnMapClickListener() {
-            @Override
-            public void onMapClick(@NonNull PointF pointF, @NonNull LatLng latLng) {
-                final Button BtnFlightMode = (Button) findViewById(R.id.btnAuto);
-                if (BtnFlightMode.getText().equals(getString(R.string.auto_mode_basic))) {
-                    // nothing
-                } else if (BtnFlightMode.getText().equals(getString(R.string.auto_mode_path))) {
-                    makePathFlight(latLng);
-                } else if (BtnFlightMode.getText().equals(getString(R.string.auto_mode_gap))) {
-                    makeGapPolygon(latLng);
-                } else if (BtnFlightMode.getText().equals(getString(R.string.auto_mode_area))) {
-                    makeAreaPolygon(latLng);
-                }
-            }
-        });
     }
 
     private void deleteStatusBar() {
@@ -454,66 +427,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         });
     }
 
-    // ############################ [일반 모드] 롱클릭 Guided Mode ################################
-
-    private void onMapLongClicked(@NonNull PointF pointF, @NonNull final LatLng coord) {
-        Button BtnFlightMode = (Button) findViewById(R.id.btnAuto);
-        if (BtnFlightMode.getText().equals(getString(R.string.auto_mode_basic))) {
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle(getString(R.string.dialog_guide_title));
-            builder.setMessage(getString(R.string.guide_ask_question));
-            builder.setPositiveButton(getString(R.string.yes), new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    // 도착지 마커 생성
-                    mMarkerGoal.setMap(null);
-                    mMarkerGoal.setPosition(new LatLng(coord.latitude, coord.longitude));
-                    mMarkerGoal.setIcon(OverlayImage.fromResource(R.drawable.final_flag));
-                    mMarkerGoal.setWidth(70);
-                    mMarkerGoal.setHeight(70);
-                    mMarkerGoal.setMap(mNaverMap);
-
-                    mGuidedArrived = false;
-
-                    // Guided 모드로 변환
-                    changeToGuideMode();
-
-                    // 지정된 위치로 이동
-                    goToTarget();
-                }
-            });
-            builder.setNegativeButton(getString(R.string.no), new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    dialog.cancel();
-                }
-            });
-            builder.show();
-        }
-    }
-
-    private void goToTarget() {
-        ControlApi.getApi(this.mDrone).goTo(
-                new LatLong(mMarkerGoal.getPosition().latitude, mMarkerGoal.getPosition().longitude),
-                true, new AbstractCommandListener() {
-                    @Override
-                    public void onSuccess() {
-                        alertUser(getString(R.string.alert_head_the_goal));
-                    }
-
-                    @Override
-                    public void onError(int executionError) {
-                        alertUser(getString(R.string.alert_cannot_move) + " " + executionError);
-                    }
-
-                    @Override
-                    public void onTimeout() {
-                        alertUser(getString(R.string.alert_cannot_move));
-                    }
-                });
-    }
-
     // ################################## 버튼 컨트롤 #############################################
 
     public void controlButtons() {
@@ -537,19 +450,9 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         // 이륙고도 Up / Down 버튼
         final Button btnTakeOffUp = (Button) findViewById(R.id.btnTakeOffUp);
         final Button btnTakeOffDown = (Button) findViewById(R.id.btnTakeOffDown);
-        // 비행 모드 버튼
-        final Button btnFlightMode = (Button) findViewById(R.id.btnAuto);
-        // 비행 모드 설정 버튼
-        final Button btnAutoBasic = (Button) findViewById(R.id.btnAutoBasic);
-        final Button btnAutoPath = (Button) findViewById(R.id.btnAutoPath);
-        final Button btnAutoGap = (Button) findViewById(R.id.btnAutoGap);
-        final Button btnAutoArea = (Button) findViewById(R.id.btnAutoArea);
 
         // 임무 전송 / 임무 시작/ 임무 중지 버튼
         final Button btnSendMission = (Button) findViewById(R.id.btnMission);
-
-        // 그리기 버튼
-        final Button btnDraw = (Button) findViewById(R.id.btnDraw);
 
         final UiSettings uiSettings = mNaverMap.getUiSettings();
 
@@ -793,11 +696,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                 // mMarkerGoal 지우기
                 mMarkerGoal.setMap(null);
 
-                // 면적 감시 시
-                if (btnFlightMode.getText().equals(getString(R.string.auto_mode_area))) {
-                    btnDraw.setVisibility(View.VISIBLE);
-                }
-
                 // 리스트 값 지우기
                 mDronePolylineCoords.clear();
                 mAutoMarkers.clear();
@@ -834,7 +732,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         btnTakeOffUp.setOnClickListener(new Button.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mTakeOffAltitude.setTakeOffAltitude(mTakeOffAltitude.getTakeOffAltitude()+1);
+                mTakeOffAltitude.setTakeOffAltitude(mTakeOffAltitude.getTakeOffAltitude() + 1);
                 showTakeOffAltitude();
             }
         });
@@ -843,189 +741,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         btnTakeOffDown.setOnClickListener(new Button.OnClickListener() {
             @Override
             public void onClick(View v) {
-                mTakeOffAltitude.setTakeOffAltitude(mTakeOffAltitude.getTakeOffAltitude()-1);
+                mTakeOffAltitude.setTakeOffAltitude(mTakeOffAltitude.getTakeOffAltitude() - 1);
                 showTakeOffAltitude();
-            }
-        });
-
-        // #################################### 비행 모드 설정 ####################################
-        // 비행 모드 버튼
-        btnFlightMode.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (btnAutoBasic.getVisibility() == view.VISIBLE) {
-                    btnAutoBasic.setVisibility(view.INVISIBLE);
-                    btnAutoPath.setVisibility(view.INVISIBLE);
-                    btnAutoGap.setVisibility(view.INVISIBLE);
-                    btnAutoArea.setVisibility(view.INVISIBLE);
-                } else if (btnAutoBasic.getVisibility() == view.INVISIBLE) {
-                    btnAutoBasic.setVisibility(view.VISIBLE);
-                    btnAutoPath.setVisibility(view.VISIBLE);
-                    btnAutoGap.setVisibility(view.VISIBLE);
-                    btnAutoArea.setVisibility(view.VISIBLE);
-                }
-            }
-        });
-
-        // 일반 모드
-        btnAutoBasic.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                btnFlightMode.setText(getString(R.string.auto_mode_basic));
-
-                // 그리기 버튼 제어
-                controlBtnDraw();
-
-                btnSendMission.setVisibility(view.INVISIBLE);
-
-                btnAutoBasic.setVisibility(view.INVISIBLE);
-                btnAutoPath.setVisibility(view.INVISIBLE);
-                btnAutoGap.setVisibility(view.INVISIBLE);
-                btnAutoArea.setVisibility(view.INVISIBLE);
-            }
-        });
-
-        // 경로 비행 모드
-        btnAutoPath.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                btnFlightMode.setText(getString(R.string.auto_mode_path));
-
-                btnSendMission.setVisibility(View.VISIBLE);
-
-                // 그리기 버튼 제어
-                controlBtnDraw();
-
-                btnAutoBasic.setVisibility(view.INVISIBLE);
-                btnAutoPath.setVisibility(view.INVISIBLE);
-                btnAutoGap.setVisibility(view.INVISIBLE);
-                btnAutoArea.setVisibility(view.INVISIBLE);
-            }
-        });
-
-        // 간격 감시 모드
-        btnAutoGap.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                btnFlightMode.setText(getString(R.string.auto_mode_gap));
-
-                btnSendMission.setVisibility(View.VISIBLE);
-
-                // 그리기 버튼 제어
-                controlBtnDraw();
-
-                alertUser(getString(R.string.alert_a_b_latlng));
-
-                dialogGapFirst();
-
-                btnAutoBasic.setVisibility(view.INVISIBLE);
-                btnAutoPath.setVisibility(view.INVISIBLE);
-                btnAutoGap.setVisibility(view.INVISIBLE);
-                btnAutoArea.setVisibility(view.INVISIBLE);
-            }
-        });
-
-        // 면적 감시 모드
-        btnAutoArea.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                btnFlightMode.setText(getString(R.string.auto_mode_area));
-
-                // 그리기 버튼 제어
-                controlBtnDraw();
-
-                btnDraw.setVisibility(view.VISIBLE);
-
-                btnAutoBasic.setVisibility(view.INVISIBLE);
-                btnAutoPath.setVisibility(view.INVISIBLE);
-                btnAutoGap.setVisibility(view.INVISIBLE);
-                btnAutoArea.setVisibility(view.INVISIBLE);
-            }
-        });
-
-        // #################################### 그리기 설정 #######################################
-        btnDraw.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (mAutoPolygonCoords.size() >= 3) {
-                    btnDraw.setVisibility(view.INVISIBLE);
-                    mAutoPolygon.setCoords(mAutoPolygonCoords);
-
-                    int colorLightBlue = getResources().getColor(R.color.colorLightBlue);
-
-                    mAutoPolygon.setColor(colorLightBlue);
-                    mAutoPolygon.setMap(mNaverMap);
-
-                    computeLargeLength();
-
-                } else {
-                    alertUser(getString(R.string.alert_three_more_latlng));
-                }
-            }
-        });
-    }
-
-    private void controlBtnDraw() {
-        Button btnFlightMode = (Button) findViewById(R.id.btnAuto);
-        Button btnDraw = (Button) findViewById(R.id.btnDraw);
-        if (btnFlightMode.getText().equals(getString(R.string.auto_mode_area))) {
-
-        } else {
-            btnDraw.setVisibility(View.INVISIBLE);
-        }
-    }
-
-    // ################################### 미션 수행 Mission ######################################
-
-    private void makeWaypoint() {
-        final Mission mission = new Mission();
-
-        DroneMission.makeWaypoint(mAutoPolylineCoords, mRecentAltitude, mission);
-
-        final Button btnSendMission = (Button) findViewById(R.id.btnMission);
-        final Button btnFlightMode = (Button) findViewById(R.id.btnAuto);
-
-        btnSendMission.setOnClickListener(new Button.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if(btnFlightMode.getText().equals(getString(R.string.auto_mode_gap))) {
-                    if (btnSendMission.getText().equals(getString(R.string.mission_transmition))) {
-                        if (mAutoPolygonCoords.size() == 4) {
-                            setMission(mission);
-                        } else {
-                            alertUser(getString(R.string.alert_a_b_latlng));
-                        }
-                    } else if (btnSendMission.getText().equals(getString(R.string.mission_start))) {
-                        // Auto모드로 전환
-                        changeToAutoMode();
-                        btnSendMission.setText(getString(R.string.mission_stop));
-                    } else if (btnSendMission.getText().equals(getString(R.string.mission_stop))) {
-                        pauseMission();
-                        changeToLoiterMode();
-                        btnSendMission.setText(getString(R.string.mission_restart));
-                    } else if (btnSendMission.getText().equals(getString(R.string.mission_restart))) {
-                        changeToAutoMode();
-                        btnSendMission.setText(getString(R.string.mission_stop));
-                    }
-                } else if(btnFlightMode.getText().equals(getString(R.string.auto_mode_path))) {
-                    if(btnSendMission.getText().equals(getString(R.string.mission_transmition))) {
-                        if (mAutoPolylineCoords.size() > 0) {
-                            setMission(mission);
-                        } else {
-                            alertUser(getString(R.string.alert_one_more_latlng));
-                        }
-                    } else if(btnSendMission.getText().equals(getString(R.string.mission_start))) {
-                        // Auto모드로 전환
-                        changeToAutoMode();
-                        btnSendMission.setText(getString(R.string.mission_stop));
-                    } else if(btnSendMission.getText().equals(getString(R.string.mission_stop))) {
-                        changeToLoiterMode();
-                        btnSendMission.setText(getString(R.string.mission_restart));
-                    } else if(btnSendMission.getText().equals(getString(R.string.mission_restart))) {
-                        changeToAutoMode();
-                        btnSendMission.setText(getString(R.string.mission_stop));
-                    }
-                }
             }
         });
     }
@@ -1133,8 +850,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         mAutoMarkers.get(mAutoMarkers.size() - 1).setIcon(OverlayImage.fromResource(R.drawable.area_marker));
 
         mAutoMarkers.get(mAutoMarkers.size() - 1).setMap(mNaverMap);
-
-        makeWaypoint();
     }
 
     // ################################# 간격 감시 ################################################
@@ -1214,9 +929,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         mAutoPolylinePath.setColor(Color.WHITE);
         mAutoPolylinePath.setCoords(mAutoPolylineCoords);
         mAutoPolylinePath.setMap(mNaverMap);
-
-        // WayPoint
-        makeWaypoint();
     }
 
     // ################################## 간격 감시 시 Dialog #####################################
@@ -1266,70 +978,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                     }
                 });
         builder.show();
-    }
-
-    // ###################################### 면적 감시 ###########################################
-
-    private void makeAreaPolygon(LatLng latLng) {
-        Button btnDraw = (Button) findViewById(R.id.btnDraw);
-        if (btnDraw.getVisibility() == View.VISIBLE) {
-            mAutoPolygonCoords.add(latLng);
-
-            Marker marker = new Marker();
-            marker.setPosition(latLng);
-            mAutoMarkers.add(marker);
-
-            mAutoMarkers.get(mAutoMarkers.size() - 1).setHeight(100);
-            mAutoMarkers.get(mAutoMarkers.size() - 1).setWidth(100);
-
-            mAutoMarkers.get(mAutoMarkers.size() - 1).setAnchor(new PointF(0.5F, 0.9F));
-            mAutoMarkers.get(mAutoMarkers.size() - 1).setIcon(OverlayImage.fromResource(R.drawable.area_marker));
-
-            mAutoMarkers.get(mAutoMarkers.size() - 1).setMap(mNaverMap);
-        }
-    }
-
-    private void computeLargeLength() {
-        // 가장 긴 변 계산
-        double max = 0.0;
-        double computeValue = 0.0;
-        int firstIndex = 0;
-        int secondIndex = 0;
-        for(int i=0; i<mAutoPolygonCoords.size(); i++) {
-            if(i == mAutoPolygonCoords.size() - 1) {
-                computeValue = mAutoPolygonCoords.get(i).distanceTo(mAutoPolygonCoords.get(0));
-                Log.d(LogTags.TAG_COMPUTE_LARGE_LENGTH, "computeValue : [" + i + " , 0 ] : " + computeValue);
-                if(max < computeValue) {
-                    max = computeValue;
-                    firstIndex = i;
-                    secondIndex = 0;
-                }
-            } else {
-                computeValue = mAutoPolygonCoords.get(i).distanceTo(mAutoPolygonCoords.get(i+1));
-                Log.d(LogTags.TAG_COMPUTE_LARGE_LENGTH, "computeValue : [" + i + " , " + (i+1) + "] : " + computeValue);
-                if(max < computeValue) {
-                    max = computeValue;
-                    firstIndex = i;
-                    secondIndex = i+1;
-                }
-            }
-            Log.d(LogTags.TAG_COMPUTE_LARGE_LENGTH, "max : " + max);
-            Log.d(LogTags.TAG_COMPUTE_LARGE_LENGTH, "firstIndex : " + firstIndex + " / secondIndex : " + secondIndex);
-        }
-
-        makeAreaPath(firstIndex, secondIndex);
-    }
-
-    private void makeAreaPath(int firstIndex, int secondIndex) {
-        double heading = MyUtil.computeHeading(mAutoPolygonCoords.get(firstIndex), mAutoPolygonCoords.get(secondIndex));
-
-        Log.d(LogTags.TAG_HEADING, "heading : " + heading);
-
-        mAutoPolylineCoords.add(mAutoPolygonCoords.get(firstIndex));
-        mAutoPolylineCoords.add(mAutoPolygonCoords.get(secondIndex));
-
-        LatLng latLng1 = MyUtil.computeOffset(mAutoPolygonCoords.get(firstIndex), mAutoDistance, heading + 90);
-        LatLng latLng2 = MyUtil.computeOffset(mAutoPolygonCoords.get(secondIndex), mAutoDistance, heading + 90);
     }
 
     // ################################### Drone event ############################################
