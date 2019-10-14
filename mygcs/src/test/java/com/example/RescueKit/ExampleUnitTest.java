@@ -1,4 +1,4 @@
-package com.example.mygcs;
+package com.example.RescueKit;
 
 import org.junit.Test;
 

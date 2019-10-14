@@ -1,4 +1,4 @@
-package com.example.mygcs.Drone.Connect;
+package com.example.RescueKit.Drone.Connect;
 
 import android.content.*;
 import android.net.wifi.*;

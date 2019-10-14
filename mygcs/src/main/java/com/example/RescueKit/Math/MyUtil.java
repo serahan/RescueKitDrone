@@ -1,4 +1,4 @@
-package com.example.mygcs.Math;
+package com.example.RescueKit.Math;
 
 import com.naver.maps.geometry.LatLng;
 

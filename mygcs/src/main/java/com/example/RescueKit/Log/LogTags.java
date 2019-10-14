@@ -1,4 +1,4 @@
-package com.example.mygcs.Log;
+package com.example.RescueKit.Log;
 
 public class LogTags {
     public static String TAG_RECYCLERVIEW_TIME = "TAG:RecyclerviewTime";

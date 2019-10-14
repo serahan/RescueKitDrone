@@ -1,4 +1,4 @@
-package com.example.mygcs.Drone.TakeOffAltitude;
+package com.example.RescueKit.Drone.TakeOffAltitude;
 
 public class TakeOffAltitude {
     private int takeOffAltitude;

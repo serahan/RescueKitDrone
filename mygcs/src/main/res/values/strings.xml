@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MyGCS</string>
+    <string name="app_name">RescueKitDrone</string>
 
     <string name="auto_mode_basic">일반\n모드</string>
     <string name="auto_mode_path">경로\n비행</string>
@@ -31,6 +31,14 @@
     <string name="cadastre_off">OFF</string>
 
     <string name="clear">CLEAR</string>
+
+    <string name="up">상승</string>
+    <string name="down">하강</string>
+
+    <string name="stop">중지</string>
+
+    <string name="elec_on">전류 ON</string>
+    <string name="elec_off">전류 OFF</string>
 
     <string name="draw">그리기</string>
 

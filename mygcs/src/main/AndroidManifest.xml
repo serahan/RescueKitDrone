@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.example.mygcs">
+    package="com.example.RescueKit">
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
@@ -14,18 +14,14 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_drone_round"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme"
-        tools:replace="android:appComponentFactory"
-        android:appComponentFactory="whateverString">
-        <!-- 계속해서 add 'tools:replace="android:appComponentFactory"' to <application> element at
-             AndroidManifest.xml    에러가 떠서 추가한 두줄 -->
+        android:theme="@style/AppTheme">
 
         <meta-data
             android:name="com.naver.maps.map.CLIENT_ID"
             android:value="svrr32vwx1" />
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.RescueKit.MainActivity"
             android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

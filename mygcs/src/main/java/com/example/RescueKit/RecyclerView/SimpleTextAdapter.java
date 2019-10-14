@@ -1,4 +1,4 @@
-package com.example.mygcs.RecyclerView;
+package com.example.RescueKit.RecyclerView;
 
 import android.content.Context;
 import android.support.annotation.NonNull;
@@ -8,7 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.example.mygcs.R;
+import com.example.RescueKit.R;
 
 import java.util.ArrayList;
 
