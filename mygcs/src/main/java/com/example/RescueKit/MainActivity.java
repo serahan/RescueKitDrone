@@ -27,10 +27,9 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import com.example.RescueKit.Drone.Connect.ApManager;
-import com.example.RescueKit.Log.LogTags;
-import com.example.RescueKit.Math.MyUtil;
-import com.example.RescueKit.RecyclerView.SimpleTextAdapter;
 import com.example.RescueKit.Drone.TakeOffAltitude.TakeOffAltitude;
+import com.example.RescueKit.Log.LogTags;
+import com.example.RescueKit.RecyclerView.SimpleTextAdapter;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.CameraUpdate;
 import com.naver.maps.map.LocationTrackingMode;
@@ -46,6 +45,7 @@ import com.naver.maps.map.util.FusedLocationSource;
 import com.o3dr.android.client.ControlTower;
 import com.o3dr.android.client.Drone;
 import com.o3dr.android.client.apis.ControlApi;
+import com.o3dr.android.client.apis.ExperimentalApi;
 import com.o3dr.android.client.apis.MissionApi;
 import com.o3dr.android.client.apis.VehicleApi;
 import com.o3dr.android.client.interfaces.DroneListener;
@@ -60,6 +60,8 @@ import com.o3dr.services.android.lib.drone.property.Altitude;
 import com.o3dr.services.android.lib.drone.property.Attitude;
 import com.o3dr.services.android.lib.drone.property.Battery;
 import com.o3dr.services.android.lib.drone.property.Gps;
+import com.o3dr.services.android.lib.drone.property.Parameter;
+import com.o3dr.services.android.lib.drone.property.Parameters;
 import com.o3dr.services.android.lib.drone.property.Speed;
 import com.o3dr.services.android.lib.drone.property.State;
 import com.o3dr.services.android.lib.drone.property.Type;
@@ -80,8 +82,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1000;
     private FusedLocationSource mLocationSource;
-
-    // 새로운 repository 시작
 
     MapFragment mNaverMapFragment = null;
 
@@ -111,15 +111,17 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
     private TakeOffAltitude mTakeOffAltitude = new TakeOffAltitude();
 
     private final int RECYCLER_COUNT = 0;
-    private int mAutoDistance = 50;
-    private double mGapDistance = 5.0;
-    private int mGapCount = 0;
 
     private boolean mGuidedArrived = false;
 
     protected double mRecentAltitude = 0;
 
     private int mReachedCount = 1;
+
+    // ########## Servo 변수 ###########
+    private boolean mSprayOwnerGcs = true;
+    private boolean mServoUp = false;
+    private String mServoState= getString(R.string.stop);
 
     private final Handler mHandler = new Handler();
 
@@ -151,7 +153,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         this.mModeSelector.setOnItemSelectedListener(new Spinner.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-//                ((TextView) parent.getChildAt(0)).setTextColor(Color.WHITE);
+                ((TextView) parent.getChildAt(0)).setTextColor(Color.WHITE);
                 onFlightModeSelected(view);
             }
 
@@ -701,9 +703,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                 mAutoPolylineCoords.clear();
                 mAutoPolygonCoords.clear();
 
-                // Top 변수 초기화
-                mGapCount = 0;
-
                 mReachedCount = 1;
 
                 // btnFlightMode 버튼 초기화
@@ -781,44 +780,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         });
     }
 
-    public void changeToAutoMode() {
-        VehicleApi.getApi(this.mDrone).setVehicleMode(VehicleMode.COPTER_AUTO, new SimpleCommandListener() {
-            @Override
-            public void onSuccess() {
-                alertUser(getString(R.string.alert_changing_mode_to_auto));
-            }
-
-            @Override
-            public void onError(int executionError) {
-                alertUser(getString(R.string.alert_fail_change_mode_to_auto) + " " + executionError);
-            }
-
-            @Override
-            public void onTimeout() {
-                alertUser(getString(R.string.alert_fail_change_mode_to_auto));
-            }
-        });
-    }
-
-    public void changeToGuideMode() {
-        VehicleApi.getApi(this.mDrone).setVehicleMode(VehicleMode.COPTER_GUIDED, new SimpleCommandListener() {
-            @Override
-            public void onSuccess() {
-                alertUser(getString(R.string.alert_changng_mode_to_guide));
-            }
-
-            @Override
-            public void onError(int executionError) {
-                alertUser(getString(R.string.alert_fail_change_mode_to_guide) + " " + executionError);
-            }
-
-            @Override
-            public void onTimeout() {
-                alertUser(getString(R.string.alert_fail_change_mode_to_guide));
-            }
-        });
-    }
-
     public void updateVehicleModesForType(int mDroneType) {
         List<VehicleMode> vehicleModes = VehicleMode.getVehicleModePerDroneType(mDroneType);
         ArrayAdapter<VehicleMode> vehicleModeArrayAdapter = new ArrayAdapter<VehicleMode>(this, android.R.layout.simple_spinner_item, vehicleModes);
@@ -833,156 +794,99 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         this.mModeSelector.setSelection(arrayAdapter.getPosition(vehicleMode));
     }
 
-    // ###################################### 경로 비행 ###########################################
-
-    private void makePathFlight(LatLng latLng)  {
-        mAutoPolylineCoords.add(latLng);
-
-        Marker marker = new Marker();
-        marker.setPosition(latLng);
-        mAutoMarkers.add(marker);
-
-        mAutoMarkers.get(mAutoMarkers.size() - 1).setHeight(100);
-        mAutoMarkers.get(mAutoMarkers.size() - 1).setWidth(100);
-
-        mAutoMarkers.get(mAutoMarkers.size() - 1).setAnchor(new PointF(0.5F, 0.9F));
-        mAutoMarkers.get(mAutoMarkers.size() - 1).setIcon(OverlayImage.fromResource(R.drawable.area_marker));
-
-        mAutoMarkers.get(mAutoMarkers.size() - 1).setMap(mNaverMap);
-    }
-
     // ###################################### Motor 제어 ##########################################
 
-    private void onUpDownButtonTap(View view) {
+    private void getServoAuthority() {
+        Parameter parameter;
+        if (mSprayOwnerGcs) {
+            parameter = new Parameter("SERVO9_FUNCTION", 0.0, 2);
+            alertUser(getString(R.string.servo_authority_allow));               // TODO : 테스트 시에만 적용
+        } else {
+            parameter = new Parameter("SERVO9_FUNCTION", 7.0, 2);
+            alertUser(getString(R.string.servo_authority_permit));                  // TODO : 테스트 시에만 적용
+        }
+        //TODO : 권한 부여 성공했을때와 에러났을 때 메세지 분리
 
+        List<Parameter> parametersList = new ArrayList<Parameter>();
+        parametersList.add(parameter);
+        VehicleApi.getApi(mDrone).writeParameters(new Parameters(parametersList));
     }
 
-    // ################################# 간격 감시 ################################################
+    public void onUpDownButtonTap(View view) {
+        getServoAuthority();
 
-    private void makeGapPolygon(LatLng latLng) {
-        if (mGapCount < 2) {
-            Marker marker = new Marker();
-            marker.setPosition(latLng);
-            mAutoPolygonCoords.add(latLng);
+        if(mServoState == getString(R.string.stop)) {
+            if(mServoUp == true) {
+                ExperimentalApi.getApi(mDrone).setServo(9, 2000, new AbstractCommandListener() {
+                    @Override
+                    public void onSuccess() {
+                        mServoState = getString(R.string.up);
+                        alertUser(getString(R.string.alert_go_up_servo));
+                        mServoUp = false;
 
-            // mAutoMarkers에 넣기 위해 marker 생성..
-            mAutoMarkers.add(marker);
-            mAutoMarkers.get(mAutoMarkers.size() - 1).setMap(mNaverMap);
+                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
+                        btnUpDown.setText(getString(R.string.up));
+                        // TODO : pwm 2000이 상승인지 하강인지 판별할 것
+                    }
 
-            if (mGapCount == 0) {
-                mAutoMarkers.get(0).setIcon(OverlayImage.fromResource(R.drawable.image_number_1));
-                mAutoMarkers.get(0).setWidth(80);
-                mAutoMarkers.get(0).setHeight(80);
-                mAutoMarkers.get(0).setAnchor(new PointF(0.5F, 0.5F));
-            } else if (mGapCount == 1) {
-                mAutoMarkers.get(1).setIcon(OverlayImage.fromResource(R.drawable.image_number_2));
-                mAutoMarkers.get(1).setWidth(80);
-                mAutoMarkers.get(1).setHeight(80);
-                mAutoMarkers.get(1).setAnchor(new PointF(0.5F, 0.5F));
+                    @Override
+                    public void onError(int executionError) {
+                        alertUser(getString(R.string.error) + " : " + executionError);
+                    }
+
+                    @Override
+                    public void onTimeout() {
+
+                    }
+                });
             }
+            else if(mServoUp == false) {
+                ExperimentalApi.getApi(mDrone).setServo(9, 1000, new AbstractCommandListener() {
+                    @Override
+                    public void onSuccess() {
+                        mServoState = getString(R.string.down);
+                        alertUser(getString(R.string.alert_go_down_servo));
+                        mServoUp = true;
+                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
+                        btnUpDown.setText(getString(R.string.down));
+                    }
 
-            mGapCount++;
-        }
-        if (mAutoMarkers.size() == 2) {
-            double heading = MyUtil.computeHeading(mAutoMarkers.get(0).getPosition(), mAutoMarkers.get(1).getPosition());
+                    @Override
+                    public void onError(int executionError) {
+                        alertUser(getString(R.string.error) + " : " + executionError);
+                    }
 
-            LatLng latLng1 = MyUtil.computeOffset(mAutoMarkers.get(1).getPosition(), mAutoDistance, heading + 90);
-            LatLng latLng2 = MyUtil.computeOffset(mAutoMarkers.get(0).getPosition(), mAutoDistance, heading + 90);
+                    @Override
+                    public void onTimeout() {
 
-            // ############################################################################
-            mAutoPolygonCoords.add(latLng1);
-            mAutoPolygonCoords.add(latLng2);
-            mAutoPolygon.setCoords(Arrays.asList(
-                    new LatLng(mAutoPolygonCoords.get(0).latitude, mAutoPolygonCoords.get(0).longitude),
-                    new LatLng(mAutoPolygonCoords.get(1).latitude, mAutoPolygonCoords.get(1).longitude),
-                    new LatLng(mAutoPolygonCoords.get(2).latitude, mAutoPolygonCoords.get(2).longitude),
-                    new LatLng(mAutoPolygonCoords.get(3).latitude, mAutoPolygonCoords.get(3).longitude)));
-
-            Log.d(LogTags.TAG_AUTO_POLYLINE, "LatLng[0] : " + mAutoPolygonCoords.get(0).latitude + " / " + mAutoPolygonCoords.get(0).longitude);
-            Log.d(LogTags.TAG_AUTO_POLYLINE, "LatLng[1] : " + mAutoPolygonCoords.get(1).latitude + " / " + mAutoPolygonCoords.get(1).longitude);
-            Log.d(LogTags.TAG_AUTO_POLYLINE, "LatLng[2] : " + mAutoPolygonCoords.get(2).latitude + " / " + mAutoPolygonCoords.get(2).longitude);
-            Log.d(LogTags.TAG_AUTO_POLYLINE, "LatLng[3] : " + mAutoPolygonCoords.get(3).latitude + " / " + mAutoPolygonCoords.get(3).longitude);
-
-            int colorLightBlue = getResources().getColor(R.color.colorLightBlue);
-
-            mAutoPolygon.setColor(colorLightBlue);
-            mAutoPolygon.setMap(mNaverMap);
-
-            // 내부 길 생성
-            makeGapPath();
-        }
+                    }
+                });
+            }
+         }
     }
 
-    private void makeGapPath() {
-        double heading = MyUtil.computeHeading(mAutoMarkers.get(0).getPosition(), mAutoMarkers.get(1).getPosition());
+    public void onStopButtonTap(View view) {
+        getServoAuthority();
 
-        mAutoPolylineCoords.add(new LatLng(mAutoMarkers.get(0).getPosition().latitude, mAutoMarkers.get(0).getPosition().longitude));
-        mAutoPolylineCoords.add(new LatLng(mAutoMarkers.get(1).getPosition().latitude, mAutoMarkers.get(1).getPosition().longitude));
+        if(mServoState != getString(R.string.stop)) {
+            ExperimentalApi.getApi(mDrone).setServo(9, 1500, new AbstractCommandListener() {
+                @Override
+                public void onSuccess() {
+                    alertUser(getString(R.string.alert_stop_servo));
+                    mServoState = getString(R.string.stop);
+                }
 
-        for (double sum = mGapDistance; sum + mGapDistance <= mAutoDistance + mGapDistance; sum = sum + mGapDistance) {
-            LatLng latLng1 = MyUtil.computeOffset(mAutoMarkers.get(mAutoMarkers.size() - 1).getPosition(), mGapDistance, heading + 90);
-            LatLng latLng2 = MyUtil.computeOffset(mAutoMarkers.get(mAutoMarkers.size() - 2).getPosition(), mGapDistance, heading + 90);
+                @Override
+                public void onError(int executionError) {
+                    alertUser(getString(R.string.error) + " : " + executionError);
+                }
 
-            mAutoMarkers.add(new Marker(latLng1));
-            mAutoMarkers.add(new Marker(latLng2));
-//            mAutoMarkers.size() - 1 += 2;
+                @Override
+                public void onTimeout() {
 
-            mAutoPolylineCoords.add(new LatLng(mAutoMarkers.get(mAutoMarkers.size() - 2).getPosition().latitude, mAutoMarkers.get(mAutoMarkers.size() - 2).getPosition().longitude));
-            mAutoPolylineCoords.add(new LatLng(mAutoMarkers.get(mAutoMarkers.size() - 1).getPosition().latitude, mAutoMarkers.get(mAutoMarkers.size() - 1).getPosition().longitude));
+                }
+            });
         }
-
-        mAutoPolylinePath.setColor(Color.WHITE);
-        mAutoPolylinePath.setCoords(mAutoPolylineCoords);
-        mAutoPolylinePath.setMap(mNaverMap);
-    }
-
-    // ################################## 간격 감시 시 Dialog #####################################
-
-    private void dialogGapFirst() {
-        final EditText edittext1 = new EditText(this);
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getString(R.string.dialog_gap_monitoring_title));
-        builder.setMessage(getString(R.string.dialog_gap_monitoring_subtitle_whole));
-        builder.setView(edittext1);
-        builder.setPositiveButton(getString(R.string.insert),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        String editTextValue = edittext1.getText().toString();
-                        mAutoDistance = Integer.parseInt(editTextValue);
-                        dialogGapSecond();
-                    }
-                });
-        builder.setNegativeButton(getString(R.string.cancle),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                });
-        builder.show();
-    }
-
-    private void dialogGapSecond() {
-        final EditText edittext2 = new EditText(this);
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getString(R.string.dialog_gap_monitoring_title));
-        builder.setMessage(getString(R.string.dialog_gap_monitoring_subtitle_gap));
-        builder.setView(edittext2);
-        builder.setPositiveButton(getString(R.string.insert),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        String editTextValue = edittext2.getText().toString();
-                        mGapDistance = Integer.parseInt(editTextValue);
-                    }
-                });
-        builder.setNegativeButton(getString(R.string.cancle),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                });
-        builder.show();
     }
 
     // ################################### Drone event ############################################
@@ -1261,5 +1165,4 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         Animation animation = AnimationUtils.loadAnimation(this, R.anim.item_animation_down_to_up);
         recyclerView.startAnimation(animation);
     }
-
 }

@@ -69,7 +69,6 @@
                     android:layout_width="190dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="#FFEB3B"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -157,7 +156,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:background="#FF8282"
                         android:gravity="center"
                         android:paddingTop="3dp"
                         android:textAlignment="center"
@@ -453,7 +451,8 @@
                             android:background="@drawable/button_design_motor"
                             android:text="@string/stop"
                             android:textColor="#FFFFFF"
-                            android:visibility="visible" />
+                            android:visibility="visible"
+                            android:onClick="onStopButtonTap"/>
                     </LinearLayout>
 
                 </LinearLayout>
