@@ -55,6 +55,7 @@ import com.o3dr.services.android.lib.coordinate.LatLong;
 import com.o3dr.services.android.lib.drone.attribute.AttributeEvent;
 import com.o3dr.services.android.lib.drone.attribute.AttributeType;
 import com.o3dr.services.android.lib.drone.connection.ConnectionParameter;
+import com.o3dr.services.android.lib.drone.connection.ConnectionType;
 import com.o3dr.services.android.lib.drone.mission.Mission;
 import com.o3dr.services.android.lib.drone.property.Altitude;
 import com.o3dr.services.android.lib.drone.property.Attitude;
@@ -121,7 +122,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
     // ########## Servo 변수 ###########
     private boolean mSprayOwnerGcs = true;
     private boolean mServoUp = false;
-    private String mServoState= getString(R.string.stop);
+//    private String mServoState = "stop";
+    private String mServoState = "";
 
     private final Handler mHandler = new Handler();
 
@@ -214,6 +216,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         // 내 위치
         naverMap.setLocationSource(mLocationSource);
         naverMap.setLocationTrackingMode(LocationTrackingMode.NoFollow);
+
+        mServoState = getString(R.string.stop);
     }
 
     private void deleteStatusBar() {
@@ -889,6 +893,10 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         }
     }
 
+    // ##################################### 전자석(Relay) 제어 ###################################
+
+
+
     // ################################### Drone event ############################################
 
     @Override
@@ -1083,6 +1091,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
     }
 
     public void connectedDroneOnHotspot() {
+
         if (ApManager.isApOn(this) == true) {
             State vehicleState = this.mDrone.getAttribute(AttributeType.STATE);
             if (!vehicleState.isConnected()) {

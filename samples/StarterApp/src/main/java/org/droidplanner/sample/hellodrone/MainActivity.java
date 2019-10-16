@@ -313,7 +313,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
             this.drone.connect(connectionParams);
         }
-
     }
 
     public void onFlightModeSelected(View view) {
