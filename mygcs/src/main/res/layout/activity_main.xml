@@ -71,11 +71,6 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="3dp"
-                        android:orientation="horizontal"></LinearLayout>
-
                     <Spinner
                         android:id="@+id/spinnerFlightMode"
                         android:layout_width="match_parent"
@@ -85,6 +80,7 @@
                         android:layout_alignParentStart="true"
                         android:layout_alignParentLeft="true"
                         android:layout_toLeftOf="@+id/btnConnect"
+                        android:gravity="center"
                         android:spinnerMode="dropdown"
                         android:textAlignment="center" />
 
@@ -299,6 +295,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_light_blue"
+                            android:gravity="center"
                             android:text="@string/take_off_altitude" />
                     </LinearLayout>
 
@@ -594,8 +591,9 @@
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_elec"
                             android:text="@string/elec_off"
+                            android:visibility="visible"
                             android:textColor="#FFFFFF"
-                            android:visibility="visible" />
+                            android:onClick = "onElecButtonTap"/>
                     </LinearLayout>
 
                 </LinearLayout>

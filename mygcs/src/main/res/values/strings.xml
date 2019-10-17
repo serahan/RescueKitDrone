@@ -127,6 +127,9 @@
     <string name="alert_go_up_servo">키트 상승 중..</string>
     <string name="alert_go_down_servo">키트 하강 중..</string>
 
+    <string name="alert_elec_on">키트가 드론에 붙어있어요</string>
+    <string name="alert_elec_off">키트가 드론에서 떨어졌어요</string>
+
     <string name="error">에러</string>
 
 </resources>

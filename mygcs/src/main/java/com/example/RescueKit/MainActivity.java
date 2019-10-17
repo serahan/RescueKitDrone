@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.support.annotation.NonNull;
 import android.support.v4.app.FragmentManager;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.LinearLayoutManager;
@@ -122,8 +123,11 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
     // ########## Servo 변수 ###########
     private boolean mSprayOwnerGcs = true;
     private boolean mServoUp = false;
-//    private String mServoState = "stop";
+//    private String mServoState = getString(R.string.stop);
     private String mServoState = "";
+
+    // ########### Relay 벼수 ##########
+    private boolean mRelayOn = false;
 
     private final Handler mHandler = new Handler();
 
@@ -266,12 +270,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         textView_gps.setText(getString(R.string.show_satellite) + " " + satellite);
 
         Log.d(LogTags.TAG_SATELLITE, "satellite : " + satellite);
-
-        if(satellite < 10) {
-            textView_gps.setBackgroundColor(getResources().getColor(R.color.colorPink_gps));
-        } else if(satellite >= 10) {
-            textView_gps.setBackgroundColor(getResources().getColor(R.color.colorBlue_gps));
-        }
     }
 
     private void showTakeOffAltitude() {
@@ -866,7 +864,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                     }
                 });
             }
-         }
+        }
     }
 
     public void onStopButtonTap(View view) {
@@ -895,7 +893,77 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
     // ##################################### 전자석(Relay) 제어 ###################################
 
+    private void getServo10Authority() {
+        Parameter parameter;
+        if (mSprayOwnerGcs) {
+            parameter = new Parameter("SERVO10_FUNCTION", 0.0, 2);
+            alertUser(getString(R.string.servo_authority_allow));               // TODO : 테스트 시에만 적용
+        } else {
+            parameter = new Parameter("SERVO10_FUNCTION", 7.0, 2);
+            alertUser(getString(R.string.servo_authority_permit));                  // TODO : 테스트 시에만 적용
+        }
+        //TODO : 권한 부여 성공했을때와 에러났을 때 메세지 분리
 
+        List<Parameter> parametersList = new ArrayList<Parameter>();
+        parametersList.add(parameter);
+        VehicleApi.getApi(mDrone).writeParameters(new Parameters(parametersList));
+    }
+
+    public void onElecButtonTap(View view) {
+//        getServo10Authority();
+
+        if(mServoState == getString(R.string.stop)) {
+            // TODO : stop 아닌 상태일 때 추가
+            if(mRelayOn == false) {
+                ExperimentalApi.getApi(mDrone).setRelay(0, true, new AbstractCommandListener() {
+                    @Override
+                    public void onSuccess() {
+                        alertUser(getString(R.string.alert_elec_on));
+                        mRelayOn = true;
+
+                        Button btnElec = (Button) findViewById(R.id.btnElec);
+                        btnElec.setText(getString(R.string.elec_on));
+                        btnElec.setBackgroundResource(R.drawable.button_design_elec_yellow);
+                        btnElec.setTextColor(Color.BLACK);
+                    }
+
+                    @Override
+                    public void onError(int executionError) {
+                        alertUser(getString(R.string.error) + " : " + executionError);
+                    }
+
+                    @Override
+                    public void onTimeout() {
+                        alertUser(getString(R.string.error));
+                    }
+                });
+            } else if(mRelayOn == true) {
+                ExperimentalApi.getApi(mDrone).setRelay(0, false, new AbstractCommandListener() {
+                    @Override
+                    public void onSuccess() {
+                        alertUser(getString(R.string.alert_elec_off));
+                        mRelayOn = false;
+
+                        Button btnElec = (Button) findViewById(R.id.btnElec);
+                        btnElec.setText(getString(R.string.elec_off));
+                        btnElec.setBackgroundResource(R.drawable.button_design_elec);
+                        btnElec.setTextColor(Color.WHITE);
+                    }
+
+
+                    @Override
+                    public void onError(int executionError) {
+                        alertUser(getString(R.string.error) + " : " + executionError);
+                    }
+
+                    @Override
+                    public void onTimeout() {
+                        alertUser(getString(R.string.error));
+                    }
+                });
+            }
+        }
+    }
 
     // ################################### Drone event ############################################
 
