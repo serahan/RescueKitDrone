@@ -826,7 +826,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
                         Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
                         btnUpDown.setText(getString(R.string.up));
-                        // TODO : pwm 2000이 상승인지 하강인지 판별할 것
                     }
 
                     @Override
@@ -873,6 +872,13 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                 @Override
                 public void onSuccess() {
                     alertUser(getString(R.string.alert_stop_servo));
+                    if(mServoState == getString(R.string.up)) {
+                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
+                        btnUpDown.setText(getString(R.string.down));
+                    } else if(mServoState == getString(R.string.down)) {
+                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
+                        btnUpDown.setText(getString(R.string.up));
+                    }
                     mServoState = getString(R.string.stop);
                 }
 
