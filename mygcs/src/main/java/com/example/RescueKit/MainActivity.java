@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 //    private String mServoState = getString(R.string.stop);
     private String mServoState = "";
 
-    // ########### Relay 벼수 ##########
+    // ########### Relay 변수 ##########
     private boolean mRelayOn = false;
 
     private final Handler mHandler = new Handler();
@@ -214,6 +214,14 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
         // UI상 버튼 제어
         controlButtons();
+
+        // 롱 클릭 시 경고창
+        naverMap.setOnMapLongClickListener(new NaverMap.OnMapLongClickListener() {
+            @Override
+            public void onMapLongClick(@NonNull PointF pointF, @NonNull LatLng coord) {
+                onMapLongClicked(pointF, coord);
+            }
+        });
 
         // 내 위치
         naverMap.setLocationSource(mLocationSource);
@@ -794,16 +802,93 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         this.mModeSelector.setSelection(arrayAdapter.getPosition(vehicleMode));
     }
 
+    // ###################################### Guide Mode ##########################################
+
+    private void onMapLongClicked(@NonNull PointF pointF, @NonNull final LatLng coord) {
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle(getString(R.string.dialog_guide_title));
+            builder.setMessage(getString(R.string.guide_ask_question));
+            builder.setPositiveButton(getString(R.string.yes), new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    // 도착지 마커 생성
+                    mMarkerGoal.setMap(null);
+                    mMarkerGoal.setPosition(new LatLng(coord.latitude, coord.longitude));
+                    mMarkerGoal.setIcon(OverlayImage.fromResource(R.drawable.marker));
+                    mMarkerGoal.setWidth(100);
+                    mMarkerGoal.setHeight(100);
+                    mMarkerGoal.setCaptionText("Here");
+                    mMarkerGoal.setMap(mNaverMap);
+
+                    mGuidedArrived = false;
+
+                    // Guided 모드로 변환
+                    changeToGuideMode();
+
+                    // 지정된 위치로 이동
+                    goToTarget();
+                }
+            });
+            builder.setNegativeButton(getString(R.string.no), new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    dialog.cancel();
+                }
+            });
+            builder.show();
+        }
+
+    public void changeToGuideMode() {
+        VehicleApi.getApi(this.mDrone).setVehicleMode(VehicleMode.COPTER_GUIDED, new SimpleCommandListener() {
+            @Override
+            public void onSuccess() {
+                alertUser(getString(R.string.alert_changng_mode_to_guide));
+            }
+
+            @Override
+            public void onError(int executionError) {
+                alertUser(getString(R.string.alert_fail_change_mode_to_guide) + " " + executionError);
+            }
+
+            @Override
+            public void onTimeout() {
+                alertUser(getString(R.string.alert_fail_change_mode_to_guide));
+            }
+        });
+    }
+
+    private void goToTarget() {
+        ControlApi.getApi(this.mDrone).goTo(
+                new LatLong(mMarkerGoal.getPosition().latitude, mMarkerGoal.getPosition().longitude),
+                true, new AbstractCommandListener() {
+                    @Override
+                    public void onSuccess() {
+                        alertUser(getString(R.string.alert_head_the_goal));
+                    }
+
+                    @Override
+                    public void onError(int executionError) {
+                        alertUser(getString(R.string.alert_cannot_move) + " " + executionError);
+                    }
+
+                    @Override
+                    public void onTimeout() {
+                        alertUser(getString(R.string.alert_cannot_move));
+                    }
+                });
+    }
+
     // ###################################### Motor 제어 ##########################################
 
     private void getServoAuthority() {
         Parameter parameter;
         if (mSprayOwnerGcs) {
             parameter = new Parameter("SERVO9_FUNCTION", 0.0, 2);
-            alertUser(getString(R.string.servo_authority_allow));               // TODO : 테스트 시에만 적용
+//            alertUser(getString(R.string.servo_authority_allow));               // TODO : 테스트 시에만 적용
         } else {
             parameter = new Parameter("SERVO9_FUNCTION", 7.0, 2);
-            alertUser(getString(R.string.servo_authority_permit));                  // TODO : 테스트 시에만 적용
+//            alertUser(getString(R.string.servo_authority_permit));                  // TODO : 테스트 시에만 적용
         }
         //TODO : 권한 부여 성공했을때와 에러났을 때 메세지 분리
 
