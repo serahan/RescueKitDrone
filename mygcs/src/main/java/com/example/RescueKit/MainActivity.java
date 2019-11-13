@@ -315,8 +315,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         Log.d(LogTags.TAG_DRONE_POSITION, "dronePosition : " + dronePosition);
 
         // 이동했던 위치 맵에서 지워주기
-        if (mDroneMarkers.size() - 2 >= 0) {
-            mDroneMarkers.get(mDroneMarkers.size() - 2).setMap(null);
+        if (mDroneMarkers.size() - 1 >= 0) {
+            mDroneMarkers.get(mDroneMarkers.size() - 1).setMap(null);
         }
 
         // 마커 리스트에 추가
@@ -1100,7 +1100,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                 break;
 
             default:
-                makeRecyclerView();
+//                makeRecyclerView();
                 // Log.i("DRONE_EVENT", event); //Uncomment to see events from the drone
                 break;
         }
@@ -1265,35 +1265,35 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
     // ############################# 리사이클러뷰 RecyclerView ####################################
 
-    private void makeRecyclerView() {
-        LocalTime localTime = LocalTime.now();
-
-        // recycler view 시간 지나면 제거
-        if (mRecyclerList.size() > 0) {
-            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "---------------------------------------------------");
-            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[Minute] recycler time : " + mRecyclerTime.get(RECYCLER_COUNT).getMinute());
-            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[Minute] Local time : " + localTime.getMinute());
-            if (mRecyclerTime.get(RECYCLER_COUNT).getMinute() == localTime.getMinute()) {
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "recycler time : " + mRecyclerTime.get(RECYCLER_COUNT).getSecond());
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "Local time : " + localTime.getSecond());
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] recycler size() : " + mRecyclerList.size());
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] RECYCLER_COUNT : " + RECYCLER_COUNT);
-                if (localTime.getSecond() >= mRecyclerTime.get(RECYCLER_COUNT).getSecond() + 3) {
-                    removeRecyclerView();
-                }
-            } else {
-                // 3초가 지났을 때 1분이 지나감
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "recycler time : " + mRecyclerTime.get(RECYCLER_COUNT).getSecond());
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "Local time : " + localTime.getSecond());
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] recycler size() : " + mRecyclerList.size());
-                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] RECYCLER_COUNT : " + RECYCLER_COUNT);
-                if (localTime.getSecond() + 60 >= mRecyclerTime.get(RECYCLER_COUNT).getSecond() + 3) {
-                    removeRecyclerView();
-                }
-            }
-            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "---------------------------------------------------");
-        }
-    }
+//    private void makeRecyclerView() {
+//        LocalTime localTime = LocalTime.now();
+//
+//        // recycler view 시간 지나면 제거
+//        if (mRecyclerList.size() > 0) {
+//            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "---------------------------------------------------");
+//            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[Minute] recycler time : " + mRecyclerTime.get(RECYCLER_COUNT).getMinute());
+//            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[Minute] Local time : " + localTime.getMinute());
+//            if (mRecyclerTime.get(RECYCLER_COUNT).getMinute() == localTime.getMinute()) {
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "recycler time : " + mRecyclerTime.get(RECYCLER_COUNT).getSecond());
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "Local time : " + localTime.getSecond());
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] recycler size() : " + mRecyclerList.size());
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] RECYCLER_COUNT : " + RECYCLER_COUNT);
+//                if (localTime.getSecond() >= mRecyclerTime.get(RECYCLER_COUNT).getSecond() + 3) {
+//                    removeRecyclerView();
+//                }
+//            } else {
+//                // 3초가 지났을 때 1분이 지나감
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "recycler time : " + mRecyclerTime.get(RECYCLER_COUNT).getSecond());
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "Local time : " + localTime.getSecond());
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] recycler size() : " + mRecyclerList.size());
+//                Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "[★] RECYCLER_COUNT : " + RECYCLER_COUNT);
+//                if (localTime.getSecond() + 60 >= mRecyclerTime.get(RECYCLER_COUNT).getSecond() + 3) {
+//                    removeRecyclerView();
+//                }
+//            }
+//            Log.d(LogTags.TAG_RECYCLERVIEW_TIME, "---------------------------------------------------");
+//        }
+//    }
 
     private void removeRecyclerView() {
         mRecyclerList.remove(RECYCLER_COUNT);
