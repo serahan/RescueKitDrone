@@ -345,7 +345,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         mDroneMarkers.get(mDroneMarkers.size() - 1).setMap(mNaverMap);
 
         // 카메라 위치 설정
-        Button btnMapMoveLock = (Button) findViewById(R.id.btnMapType);
+        Button btnMapMoveLock = (Button) findViewById(R.id.btnMapMove);
         String text = (String) btnMapMoveLock.getText();
 
         if (text.equals(getString(R.string.map_move_lock))) {
@@ -910,7 +910,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                         mServoUp = false;
 
                         Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
-                        btnUpDown.setText(getString(R.string.up));
+                        btnUpDown.setText(getString(R.string.up_ing));
                     }
 
                     @Override
@@ -932,7 +932,7 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                         alertUser(getString(R.string.alert_go_down_servo));
                         mServoUp = true;
                         Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
-                        btnUpDown.setText(getString(R.string.down));
+                        btnUpDown.setText(getString(R.string.down_ing));
                     }
 
                     @Override

@@ -33,7 +33,9 @@
     <string name="clear">CLEAR</string>
 
     <string name="up">상승</string>
+    <string name="up_ing">상승 중</string>
     <string name="down">하강</string>
+    <string name="down_ing">하강 중</string>
 
     <string name="stop">중지</string>
 
@@ -123,12 +125,12 @@
     <string name="servo_authority_allow">Servo 권한을 핸드폰에 부여할게요</string>
     <string name="servo_authority_permit">Servo 권한을 드론에 부여할게요</string>
 
-    <string name="alert_stop_servo">모터를 정지할게요</string>
+    <string name="alert_stop_servo">모터를 정지했어요</string>
     <string name="alert_go_up_servo">키트 상승 중..</string>
     <string name="alert_go_down_servo">키트 하강 중..</string>
 
-    <string name="alert_elec_on">키트가 드론에 붙어있어요</string>
-    <string name="alert_elec_off">키트가 드론에서 떨어졌어요</string>
+    <string name="alert_elec_on">키트가 드론에 부착되었어요</string>
+    <string name="alert_elec_off">키트를 드론에서 분리했어요</string>
 
     <string name="error">에러</string>
 
