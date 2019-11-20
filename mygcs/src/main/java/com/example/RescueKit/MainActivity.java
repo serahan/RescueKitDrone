@@ -54,7 +54,6 @@ import com.o3dr.services.android.lib.coordinate.LatLong;
 import com.o3dr.services.android.lib.drone.attribute.AttributeEvent;
 import com.o3dr.services.android.lib.drone.attribute.AttributeType;
 import com.o3dr.services.android.lib.drone.connection.ConnectionParameter;
-import com.o3dr.services.android.lib.drone.connection.ConnectionType;
 import com.o3dr.services.android.lib.drone.mission.Mission;
 import com.o3dr.services.android.lib.drone.property.Altitude;
 import com.o3dr.services.android.lib.drone.property.Attitude;
@@ -72,7 +71,6 @@ import com.o3dr.services.android.lib.model.SimpleCommandListener;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -463,6 +461,11 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         // 임무 전송 / 임무 시작/ 임무 중지 버튼
         final Button btnSendMission = (Button) findViewById(R.id.btnMission);
 
+        final Button btnMotor = (Button) findViewById(R.id.btnMotor);
+        final Button btnMotorUp = (Button) findViewById(R.id.btnMotorUp);
+        final Button btnMotorStop = (Button) findViewById(R.id.btnMotorStop);
+        final Button btnMotorDown = (Button) findViewById(R.id.btnMotorDown);
+
         final UiSettings uiSettings = mNaverMap.getUiSettings();
 
         // ############################## 기본 UI 버튼 제어 #######################################
@@ -751,6 +754,23 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                 showTakeOffAltitude();
             }
         });
+
+        // ################################# 버튼 Motor #######################################
+
+        btnMotor.setOnClickListener(new Button.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(btnMotorStop.getVisibility()== view.VISIBLE) {
+                    btnMotorUp.setVisibility(view.INVISIBLE);
+                    btnMotorStop.setVisibility(view.INVISIBLE);
+                    btnMotorDown.setVisibility(view.INVISIBLE);
+                } else if(btnMotorStop.getVisibility() == view.INVISIBLE) {
+                    btnMotorUp.setVisibility(view.VISIBLE);
+                    btnMotorStop.setVisibility(view.VISIBLE);
+                    btnMotorDown.setVisibility(view.VISIBLE);
+                }
+            }
+        });
     }
 
     private void setMission(Mission mMission) {
@@ -901,16 +921,13 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         getServoAuthority();
 
         if(mServoState == getString(R.string.stop)) {
-            if(mServoUp == true) {
+            if (mServoUp == true) {
                 ExperimentalApi.getApi(mDrone).setServo(9, 2000, new AbstractCommandListener() {
                     @Override
                     public void onSuccess() {
                         mServoState = getString(R.string.up);
                         alertUser(getString(R.string.alert_go_up_servo));
                         mServoUp = false;
-
-                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
-                        btnUpDown.setText(getString(R.string.up_ing));
                     }
 
                     @Override
@@ -923,16 +940,13 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
                     }
                 });
-            }
-            else if(mServoUp == false) {
+            } else if (mServoUp == false) {
                 ExperimentalApi.getApi(mDrone).setServo(9, 1000, new AbstractCommandListener() {
                     @Override
                     public void onSuccess() {
                         mServoState = getString(R.string.down);
                         alertUser(getString(R.string.alert_go_down_servo));
                         mServoUp = true;
-                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
-                        btnUpDown.setText(getString(R.string.down_ing));
                     }
 
                     @Override
@@ -946,6 +960,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
                     }
                 });
             }
+        } else if(mServoState != getString(R.string.stop)) {
+
         }
     }
 
@@ -956,14 +972,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
             ExperimentalApi.getApi(mDrone).setServo(9, 1500, new AbstractCommandListener() {
                 @Override
                 public void onSuccess() {
+                    Log.d("test", "모터 중지");
                     alertUser(getString(R.string.alert_stop_servo));
-                    if(mServoState == getString(R.string.up)) {
-                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
-                        btnUpDown.setText(getString(R.string.down));
-                    } else if(mServoState == getString(R.string.down)) {
-                        Button btnUpDown = (Button) findViewById(R.id.btnUpDown);
-                        btnUpDown.setText(getString(R.string.up));
-                    }
                     mServoState = getString(R.string.stop);
                 }
 

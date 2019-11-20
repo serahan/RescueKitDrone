@@ -134,4 +134,8 @@
 
     <string name="error">에러</string>
 
+    <string name="motor">모터</string>
+
+    <string name="already_stop">이미 중지된 상태에요</string>
+
 </resources>

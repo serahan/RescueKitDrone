@@ -196,28 +196,28 @@
                     android:id="@+id/left4F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.6"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
-                    android:weightSum="1"/>
+                    android:weightSum="1" />
 
                 <LinearLayout
                     android:id="@+id/right4F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.4"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.25"
+                        android:layout_weight="0.2"
                         android:orientation="horizontal"></LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -235,26 +235,40 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.27"
+                        android:layout_weight="0.22"
                         android:orientation="horizontal"></LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
                         <Button
-                            android:id="@+id/btnUpDown"
+                            android:id="@+id/btnMotorUp"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_motor"
-                            android:text="@string/down"
+                            android:onClick="onUpDownButtonTap"
+                            android:text="@string/up"
                             android:textColor="#FFFFFF"
-                            android:visibility="visible"
-                            android:onClick="onUpDownButtonTap"/>
+                            android:visibility="invisible" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.02"
+                        android:orientation="horizontal"></LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.2"
+                        android:orientation="horizontal">
+
                     </LinearLayout>
 
                 </LinearLayout>
@@ -272,7 +286,7 @@
                     android:id="@+id/left3F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.6"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
@@ -285,7 +299,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.16"
+                        android:layout_weight="0.195"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -355,14 +369,14 @@
                     android:id="@+id/right3F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.4"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -386,7 +400,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -410,7 +424,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -436,20 +450,44 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
                         <Button
-                            android:id="@+id/btnStop"
+                            android:id="@+id/btnMotorStop"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_motor"
+                            android:onClick="onStopButtonTap"
                             android:text="@string/stop"
                             android:textColor="#FFFFFF"
-                            android:visibility="visible"
-                            android:onClick="onStopButtonTap"/>
+                            android:visibility="invisible" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.02"
+                        android:orientation="horizontal"></LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.18"
+                        android:orientation="vertical"
+                        android:weightSum="1">
+
+                        <Button
+                            android:id="@+id/btnMotor"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.9"
+                            android:background="@drawable/button_design_motor"
+                            android:text="@string/motor"
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -460,13 +498,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="0.12"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:weightSum="1">
 
                 <LinearLayout
                     android:id="@+id/left2F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.6"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
@@ -479,7 +518,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.16"
+                        android:layout_weight="0.195"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -490,7 +529,7 @@
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_blue"
                             android:text="@string/mission_transmition"
-                            android:textColor="#FFFFFF"/>
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -499,14 +538,14 @@
                     android:id="@+id/right2F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.4"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -530,7 +569,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -554,7 +593,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -580,7 +619,31 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
+                        android:orientation="vertical"
+                        android:weightSum="1">
+
+                        <Button
+                            android:id="@+id/btnMotorDown"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.9"
+                            android:background="@drawable/button_design_motor"
+                            android:text="@string/down"
+                            android:textColor="#FFFFFF"
+                            android:visibility="invisible" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.02"
+                        android:orientation="horizontal"></LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -590,10 +653,10 @@
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_elec"
+                            android:onClick="onElecButtonTap"
                             android:text="@string/elec_off"
-                            android:visibility="visible"
                             android:textColor="#FFFFFF"
-                            android:onClick = "onElecButtonTap"/>
+                            android:visibility="visible" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -611,7 +674,7 @@
                     android:id="@+id/left1F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.6"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
@@ -624,7 +687,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.16"
+                        android:layout_weight="0.195"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -634,9 +697,9 @@
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_blue"
+                            android:onClick="onArmButtonTap"
                             android:text="@string/arm"
-                            android:textColor="#FFFFFF"
-                            android:onClick="onArmButtonTap"/>
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -645,14 +708,14 @@
                     android:id="@+id/right1F"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.4"
+                    android:layout_weight="0.5"
                     android:orientation="horizontal"
                     android:weightSum="1">
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -663,7 +726,7 @@
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_blue"
                             android:text="@string/map_move_lock"
-                            android:textColor="#FFFFFF"/>
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -675,7 +738,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -686,7 +749,7 @@
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_blue"
                             android:text="@string/map_type_basic"
-                            android:textColor="#FFFFFF"/>
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -698,7 +761,7 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -709,7 +772,7 @@
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_blue"
                             android:text="@string/cadastre"
-                            android:textColor="#FFFFFF"/>
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -721,7 +784,22 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="0.23"
+                        android:layout_weight="0.183"
+                        android:orientation="vertical"
+                        android:weightSum="1">
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.02"
+                        android:orientation="horizontal"></LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.18"
                         android:orientation="vertical"
                         android:weightSum="1">
 
@@ -732,7 +810,7 @@
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_blue"
                             android:text="@string/clear"
-                            android:textColor="#FFFFFF"/>
+                            android:textColor="#FFFFFF" />
                     </LinearLayout>
 
                 </LinearLayout>
