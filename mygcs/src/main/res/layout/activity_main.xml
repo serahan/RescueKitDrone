@@ -251,7 +251,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_motor"
-                            android:onClick="onUpDownButtonTap"
+                            android:onClick="onUpButtonTap"
                             android:text="@string/up"
                             android:textColor="#FFFFFF"
                             android:visibility="invisible" />
@@ -629,6 +629,7 @@
                             android:layout_height="0dp"
                             android:layout_weight="0.9"
                             android:background="@drawable/button_design_motor"
+                            android:onClick="onDownButtonTap"
                             android:text="@string/down"
                             android:textColor="#FFFFFF"
                             android:visibility="invisible" />

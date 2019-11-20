@@ -118,7 +118,6 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
     // ########## Servo 변수 ###########
     private boolean mSprayOwnerGcs = true;
-    private boolean mServoUp = false;
 //    private String mServoState = getString(R.string.stop);
     private String mServoState = "";
 
@@ -917,17 +916,15 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
         VehicleApi.getApi(mDrone).writeParameters(new Parameters(parametersList));
     }
 
-    public void onUpDownButtonTap(View view) {
+    public void onUpButtonTap(View view) {
         getServoAuthority();
 
         if(mServoState == getString(R.string.stop)) {
-            if (mServoUp == true) {
                 ExperimentalApi.getApi(mDrone).setServo(9, 2000, new AbstractCommandListener() {
                     @Override
                     public void onSuccess() {
                         mServoState = getString(R.string.up);
                         alertUser(getString(R.string.alert_go_up_servo));
-                        mServoUp = false;
                     }
 
                     @Override
@@ -940,28 +937,8 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
                     }
                 });
-            } else if (mServoUp == false) {
-                ExperimentalApi.getApi(mDrone).setServo(9, 1000, new AbstractCommandListener() {
-                    @Override
-                    public void onSuccess() {
-                        mServoState = getString(R.string.down);
-                        alertUser(getString(R.string.alert_go_down_servo));
-                        mServoUp = true;
-                    }
-
-                    @Override
-                    public void onError(int executionError) {
-                        alertUser(getString(R.string.error) + " : " + executionError);
-                    }
-
-                    @Override
-                    public void onTimeout() {
-
-                    }
-                });
-            }
         } else if(mServoState != getString(R.string.stop)) {
-
+            alertUser("모터가 가동중이에요");
         }
     }
 
@@ -987,6 +964,30 @@ public class MainActivity extends AppCompatActivity implements DroneListener, To
 
                 }
             });
+        }
+    }
+
+    public void onDownButtonTap(View view) {
+        if(mServoState == getString(R.string.stop)) {
+            ExperimentalApi.getApi(mDrone).setServo(9, 1000, new AbstractCommandListener() {
+                @Override
+                public void onSuccess() {
+                    mServoState = getString(R.string.down);
+                    alertUser(getString(R.string.alert_go_down_servo));
+                }
+
+                @Override
+                public void onError(int executionError) {
+                    alertUser(getString(R.string.error) + " : " + executionError);
+                }
+
+                @Override
+                public void onTimeout() {
+
+                }
+            });
+        } else if(mServoState != getString(R.string.stop)) {
+            alertUser("아직 모터가 가동중이에요");
         }
     }
 
