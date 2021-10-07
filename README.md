@@ -1,4 +1,4 @@
-# Dronekit-Android-Via
+# Dronekit-Android
 
 DroneKit-Android-Via helps you create powerful Android apps for UAVs.
 
